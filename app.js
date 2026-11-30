@@ -502,8 +502,31 @@
     chk.addEventListener("change", syncStep2UI);
   });
 
+  function validateHumanName(raw) {
+    const normalized = raw.trim().replace(/\s+/g, " ").toUpperCase();
+    if (!normalized) {
+      return { valid: false, error: "Please enter your Correct Full Name." };
+    }
+    if (normalized.length < 2 || normalized.length > 100) {
+      return { valid: false, error: "Full name must be between 2 and 100 characters." };
+    }
+    if (!/^[A-Z][A-Z .'-]*$/.test(normalized) || (normalized.match(/[A-Z]/g) || []).length < 2) {
+      return {
+        valid: false,
+        error: "Are you sure you typed your name correctly?"
+      };
+    }
+    return { valid: true, value: normalized };
+  }
+
   el.inputNewName.addEventListener("input", () => {
-    wizardState.newName = el.inputNewName.value.trim();
+    const start = el.inputNewName.selectionStart;
+    const end = el.inputNewName.selectionEnd;
+    el.inputNewName.value = el.inputNewName.value.toUpperCase();
+    if (typeof start === "number" && typeof end === "number") {
+      el.inputNewName.setSelectionRange(start, end);
+    }
+    wizardState.newName = el.inputNewName.value.trim().replace(/\s+/g, " ");
     hideStep2Error();
   });
 
@@ -524,13 +547,15 @@
     let firstInvalidEl = null;
 
     if (name) {
-      const val = el.inputNewName.value.trim();
-      if (!val) {
+      const nameCheck = validateHumanName(el.inputNewName.value);
+      if (!nameCheck.valid) {
+        el.errorNewName.textContent = nameCheck.error;
         setFieldError(el.inputNewName, el.errorNewName, true);
         firstInvalidEl = firstInvalidEl || el.inputNewName;
       } else {
+        el.inputNewName.value = nameCheck.value;
         setFieldError(el.inputNewName, el.errorNewName, false);
-        wizardState.newName = val;
+        wizardState.newName = nameCheck.value;
       }
     }
 
