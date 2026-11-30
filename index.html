@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examinee Information Correction Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .step-panel-active {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 no-print">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-600/20">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"
+            aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Examinee Correction Portal</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">Official Information Amendment Request</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div
+          class="hidden sm:flex items-center gap-2.5 bg-slate-100/80 rounded-full pl-1.5 pr-3 py-1 border border-slate-200/70">
+          <img id="nav-avatar" src="" alt="Examinee avatar" class="w-7 h-7 rounded-full object-cover bg-slate-200" />
+          <div class="leading-tight">
+            <p id="nav-name" class="text-xs font-semibold text-slate-800 max-w-[150px] truncate">—</p>
+            <p id="nav-id" class="text-[10px] font-mono text-slate-500">—</p>
+          </div>
+        </div>
+        <button type="button" id="logout-btn"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-500/20 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main App Shell (disabled when blocking modal is active) -->
+  <div id="portal-shell" class="flex-1 flex flex-col">
+    <!-- Top Big Deadline Countdown Banner -->
+    <section aria-label="Submission Deadline Countdown"
+      class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white border-b border-indigo-900/50 no-print">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-7">
+        <div class="flex flex-col items-center justify-center text-center gap-4">
+          <!-- 4-Block Timer (Centered) -->
+          <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5" role="timer" aria-live="off">
+            <div
+              class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <div id="cd-days" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight text-white">00
+              </div>
+              <div class="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-indigo-200 mt-0.5">Days</div>
+            </div>
+            <div
+              class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <div id="cd-hours" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight text-white">00
+              </div>
+              <div class="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-indigo-200 mt-0.5">Hours
+              </div>
+            </div>
+            <div
+              class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <div id="cd-minutes" class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight text-white">00
+              </div>
+              <div class="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-indigo-200 mt-0.5">Minutes
+              </div>
+            </div>
+            <div
+              class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 text-center min-w-[68px] sm:min-w-[82px]">
+              <div id="cd-seconds"
+                class="text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight text-amber-300">00</div>
+              <div class="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-indigo-200 mt-0.5">Seconds
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs sm:text-sm text-slate-300">
+            Closes on <span id="deadline-formatted" class="font-semibold text-white">—</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Wizard Container -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-8">
+      <!-- Main Card -->
+      <div id="wizard-card" class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200/80 overflow-hidden">
+
+        <!-- Visual 4-Step Stepper Header -->
+        <div class="bg-slate-50/80 border-b border-slate-200/80 px-4 sm:px-8 py-5 no-print">
+          <nav aria-label="Correction Progress">
+            <ol id="stepper-list" class="grid grid-cols-4 gap-2 sm:gap-4">
+              <!-- Populated/updated dynamically by app.js -->
+            </ol>
+          </nav>
+        </div>
+
+        <!-- Step Panels Wrapper -->
+        <div class="p-5 sm:p-8">
+          <!-- STEP 1: Examinee Personal Information -->
+          <section id="step-1" class="step-panel">
+            <div class="mb-6">
+              <span
+                class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/15">Step
+                1 of 4</span>
+              <h2 class="mt-2 text-xl font-bold text-slate-900">Verify Your Current Information</h2>
+              <p class="mt-1 text-sm text-slate-500">Review your registered examinee profile below before requesting any
+                corrections.</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50/70 to-white p-6 sm:p-7">
+              <div class="flex flex-col items-center gap-5">
+                <!-- Circular Profile Photo (Top Centered) -->
+                <div class="relative shrink-0">
+                  <img id="profile-photo" src="" alt="Examinee Profile Photo"
+                    class="w-28 h-28 sm:w-32 sm:h-32 rounded-full object-cover ring-4 ring-white shadow-md bg-slate-200" />
+                  <span
+                    class="absolute bottom-1 right-1 inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500 text-white ring-2 ring-white"
+                    title="Verified Record">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </span>
+                </div>
+
+                <!-- Details Grid -->
+                <div class="w-full text-center">
+                  <div class="mb-5">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Full Name</p>
+                    <h3 id="profile-name" class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5">—</h3>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-200/70 text-center sm:text-left">
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">Examinee ID</p>
+                      <p id="profile-id" class="text-sm font-semibold font-mono text-slate-800 mt-0.5">—</p>
+                    </div>
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">Date of Birth</p>
+                      <p id="profile-dob" class="text-sm font-semibold text-slate-800 mt-0.5">—</p>
+                    </div>
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">Registered Email</p>
+                      <p id="profile-email" class="text-sm font-semibold text-slate-800 mt-0.5 break-all">—</p>
+                    </div>
+                    <div>
+                      <p class="text-xs font-medium text-slate-400">Registered Phone</p>
+                      <p id="profile-phone" class="text-sm font-semibold font-mono text-slate-800 mt-0.5">—</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+              <button type="button" id="btn-step1-next"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 transition">
+                <span>Start Correction Request</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 2: Select Correction Type (Multi-Select) -->
+          <section id="step-2" class="step-panel hidden">
+            <div class="mb-6">
+              <span
+                class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/15">Step
+                2 of 4</span>
+              <h2 class="mt-2 text-xl font-bold text-slate-900">Select Information to Correct</h2>
+              <p class="mt-1 text-sm text-slate-500">Choose one or more fields you need to update, then enter the
+                corrected values.</p>
+            </div>
+
+            <!-- Inline Error Alert -->
+            <div id="step2-error"
+              class="hidden mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start gap-2.5"
+              role="alert">
+              <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span id="step2-error-text">Please select at least one correction type.</span>
+            </div>
+
+            <!-- Correction Type (3-Column Horizontal Selector) -->
+            <div>
+              <h3 class="text-sm font-semibold text-slate-800 mb-3">Correction Type</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <!-- Card: Name -->
+                <label id="card-type-name"
+                  class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
+                  <input type="checkbox" id="chk-name" value="name" class="sr-only" />
+                  <span id="indicator-name"
+                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <span id="dot-name" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-bold text-slate-900">Name</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">Correct examinee name</span>
+                  </span>
+                </label>
+
+                <!-- Card: Date of Birth -->
+                <label id="card-type-dob"
+                  class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
+                  <input type="checkbox" id="chk-dob" value="dob" class="sr-only" />
+                  <span id="indicator-dob"
+                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <span id="dot-dob" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-bold text-slate-900">Date of Birth</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">Correct date of birth</span>
+                  </span>
+                </label>
+
+                <!-- Card: Photo -->
+                <label id="card-type-photo"
+                  class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
+                  <input type="checkbox" id="chk-photo" value="photo" class="sr-only" />
+                  <span id="indicator-photo"
+                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <span id="dot-photo" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-bold text-slate-900">Photo</span>
+                    <span class="block text-xs text-slate-500 mt-0.5">Correct examinee photo</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Dynamic Correction Input Fields -->
+            <div class="mt-5 space-y-4">
+              <!-- Name / DOB Warning (Immediate below Correction Type options, before Photo warning) -->
+              <div id="field-name-dob-note"
+                class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-3"
+                role="note">
+                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                <div class="space-y-1.5 leading-relaxed">
+                  <p class="text-amber-950 font-medium">পরীক্ষার্থীর নাম কিংবা জন্মতারিখ সংশোধনের জন্য <strong
+                      class="font-bold text-rose-700">NID, </strong><strong class="font-bold text-rose-700">Passport
+                    </strong> অথবা <strong class="font-bold text-rose-700">ইংরেজি জন্ম নিবন্ধন</strong>-এর স্ক্যান কপি
+                    আপলোড
+                    করা বাধ্যতামূলক। <strong class="font-bold text-rose-700">বাংলা জন্ম নিবন্ধন গ্রহণযোগ্য নয়।</strong>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Photo Warning (Immediate below Correction Type options) -->
+              <div id="field-photo-note"
+                class="hidden rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-3"
+                role="note">
+                <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                  stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                </svg>
+                <div class="space-y-1.5 leading-relaxed">
+                  <p class="text-amber-950 font-medium">ছবি সংশোধনের জন্য NID অথবা Passport-এর স্ক্যান কপি আপলোড করা
+                    বাধ্যতামূলক। <strong class="font-bold text-rose-700">জন্ম নিবন্ধন গ্রহণযোগ্য নয়।</strong></p>
+                </div>
+              </div>
+
+              <!-- New Full Name Field -->
+              <div id="field-new-name-wrap"
+                class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="input-new-name" class="block text-sm font-semibold text-slate-800">
+                    New Full Name <span class="text-rose-500">*</span>
+                  </label>
+                  <span class="text-xs text-slate-500">Current: <strong id="step2-current-name"
+                      class="text-slate-700">—</strong></span>
+                </div>
+                <input type="text" id="input-new-name" placeholder="Enter your corrected full name"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition" />
+                <p id="error-new-name" class="hidden mt-1.5 text-xs font-medium text-rose-600" role="alert">Please enter your Correct Full Name.</p>
+              </div>
+
+              <!-- New Date of Birth Field -->
+              <div id="field-new-dob-wrap" class="hidden rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label for="input-new-dob" class="block text-sm font-semibold text-slate-800">
+                    New Date of Birth <span class="text-rose-500">*</span>
+                  </label>
+                  <span class="text-xs text-slate-500">Current: <strong id="step2-current-dob"
+                      class="text-slate-700">—</strong></span>
+                </div>
+                <input type="date" id="input-new-dob"
+                  class="w-full sm:w-72 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition" />
+                <p id="error-new-dob" class="hidden mt-1.5 text-xs font-medium text-rose-600" role="alert">Please select your Correct Date of Birth.</p>
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+              <button type="button" id="btn-step2-back"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                <span>Back</span>
+              </button>
+              <button type="button" id="btn-step2-next"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 transition">
+                <span>Continue to Documents</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 3: Upload Supporting Documents -->
+          <section id="step-3" class="step-panel hidden">
+            <div class="mb-6">
+              <span
+                class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/15">Step
+                3 of 4</span>
+              <h2 class="mt-2 text-xl font-bold text-slate-900">Upload Supporting Documents</h2>
+              <p class="mt-1 text-sm text-slate-500">Provide valid official documentation verifying your requested
+                changes. Maximum file size: <strong id="max-size-label">5 MB</strong> per file.</p>
+            </div>
+
+            <!-- Inline Error Alert -->
+            <div id="step3-error"
+              class="hidden mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start gap-2.5"
+              role="alert">
+              <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+              </svg>
+              <span id="step3-error-text">Please complete all required uploads.</span>
+            </div>
+
+            <div class="space-y-6">
+              <!-- Supporting Document Type Dropdown -->
+              <div>
+                <label for="doc-type-select" class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Supporting Document Type <span class="text-rose-500">*</span>
+                </label>
+                <select id="doc-type-select"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition">
+                  <option value="">-- Select Document Type --</option>
+                </select>
+                <p id="error-doc-type" class="hidden mt-1.5 text-xs font-medium text-rose-600" role="alert">Please select a Supporting Document Type.</p>
+              </div>
+
+              <!-- Supporting Document Upload Zone -->
+              <div id="support-doc-section" class="hidden">
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Upload Supporting Document <span class="text-rose-500">*</span>
+                </label>
+
+                <div id="support-dropzone" tabindex="0" role="button" aria-label="Upload supporting document"
+                  class="relative rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-indigo-50/40 hover:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 p-6 text-center cursor-pointer transition">
+                  <input type="file" id="input-support-doc" accept=".jpg,.jpeg,.png,.pdf" class="sr-only" />
+                  <div
+                    class="mx-auto w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                  </div>
+                  <p class="text-sm font-medium text-slate-700">
+                    <span class="text-indigo-600 font-semibold">Click to upload</span> or drag and drop
+                  </p>
+                  <p class="text-xs text-slate-500 mt-1">JPG, JPEG, PNG, or PDF (Max 5 MB)</p>
+                </div>
+
+                <!-- File Error for Supporting Doc -->
+                <p id="support-file-error" class="hidden mt-2 text-xs font-medium text-rose-600"></p>
+
+                <!-- Full Mobile-Friendly Preview Card for Supporting Doc -->
+                <div id="support-preview-card"
+                  class="hidden mt-3 rounded-2xl border border-slate-200 bg-white p-4 space-y-3">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div id="support-thumb-wrap"
+                        class="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                      </div>
+                      <div class="min-w-0">
+                        <p id="support-file-name" class="text-sm font-semibold text-slate-800 truncate">—</p>
+                        <p id="support-file-size" class="text-xs text-slate-500 mt-0.5">—</p>
+                      </div>
+                    </div>
+                    <button type="button" id="reupload-support-doc"
+                      class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                      </svg>
+                      <span>Reupload</span>
+                    </button>
+                  </div>
+                  <div id="support-full-preview" class="w-full overflow-hidden rounded-xl bg-slate-50 border border-slate-200/80"></div>
+                </div>
+              </div>
+
+              <!-- Conditional: New Face Photo Upload -->
+              <div id="face-photo-section" class="hidden pt-4 border-t border-slate-200">
+                <label class="block text-sm font-medium text-slate-700 mb-1.5">
+                  Upload New Face Photo <span class="text-rose-500">*</span>
+                </label>
+                <p class="text-xs text-slate-500 mb-3">Upload a clear, front-facing passport-style portrait (.jpg,
+                  .jpeg, .png only, Max 5 MB).</p>
+
+                <div class="flex flex-col sm:flex-row items-center gap-5">
+                  <!-- Live Passport-Size Preview -->
+                  <div class="shrink-0">
+                    <div id="face-preview-box"
+                      class="w-32 h-40 rounded-xl border-2 border-slate-200 bg-slate-100 flex flex-col items-center justify-center overflow-hidden shadow-sm">
+                      <svg class="w-10 h-10 text-slate-300" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                      </svg>
+                      <span class="mt-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">Passport Size</span>
+                    </div>
+                  </div>
+
+                  <!-- Upload Zone -->
+                  <div class="flex-1 w-full">
+                    <div id="face-dropzone" tabindex="0" role="button" aria-label="Upload new face photo"
+                      class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-indigo-50/40 hover:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/15 p-5 text-center cursor-pointer transition">
+                      <input type="file" id="input-face-photo" accept=".jpg,.jpeg,.png" class="sr-only" />
+                      <p class="text-sm font-medium text-slate-700">
+                        <span class="text-indigo-600 font-semibold">Choose face photo</span> or drag &amp; drop
+                      </p>
+                      <p class="text-xs text-slate-500 mt-1">JPG, JPEG, or PNG (Max 5 MB)</p>
+                    </div>
+
+                    <p id="face-file-error" class="hidden mt-2 text-xs font-medium text-rose-600"></p>
+
+                    <div id="face-file-meta"
+                      class="hidden rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 flex items-center justify-between gap-3">
+                      <div class="min-w-0">
+                        <p id="face-file-name" class="text-xs sm:text-sm font-semibold text-slate-800 truncate">—</p>
+                        <p id="face-file-size" class="text-xs text-slate-500 mt-0.5">—</p>
+                      </div>
+                      <button type="button" id="reupload-face-photo"
+                        class="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                        </svg>
+                        <span>Reupload</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+              <button type="button" id="btn-step3-back"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                <span>Back</span>
+              </button>
+              <button type="button" id="btn-step3-next"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 transition">
+                <span>Review Changes</span>
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 4: Compare Changes & Submit -->
+          <section id="step-4" class="step-panel hidden">
+            <div class="mb-6">
+              <span
+                class="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/15">Step
+                4 of 4</span>
+              <h2 class="mt-2 text-xl font-bold text-slate-900">Review &amp; Submit Application</h2>
+              <p class="mt-1 text-sm text-slate-500">Carefully compare your current details with the requested updates
+                before submitting.</p>
+            </div>
+
+            <!-- Before vs After Comparison -->
+            <div id="comparison-container" class="space-y-4"></div>
+
+            <!-- Supporting Document Summary -->
+            <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Supporting Documentation
+              </h3>
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div id="review-doc-thumb"
+                    class="w-12 h-12 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+                  </div>
+                  <div class="min-w-0">
+                    <p id="review-doc-type" class="text-sm font-bold text-slate-900">—</p>
+                    <p id="review-doc-file" class="text-xs text-slate-500 truncate mt-0.5">—</p>
+                  </div>
+                </div>
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-700 shrink-0">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                  Attached
+                </span>
+              </div>
+            </div>
+
+            <!-- Navigation & Submit -->
+            <div class="mt-8 flex flex-col-reverse sm:flex-row sm:justify-between gap-3 no-print">
+              <button type="button" id="btn-step4-back"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                </svg>
+                <span>Back</span>
+              </button>
+              <button type="button" id="btn-submit-application"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-7 py-3 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 disabled:opacity-60 disabled:cursor-not-allowed transition">
+                <svg id="submit-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span id="submit-btn-text">Submit Correction Application</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- STEP 5 (Success Screen after Submission) -->
+          <section id="step-success" class="step-panel hidden text-center py-4 sm:py-6">
+            <div
+              class="mx-auto w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-5 ring-8 ring-emerald-50">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-900">Application Submitted Successfully!</h2>
+            <p class="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+              A confirmation email has been sent to <strong id="success-email" class="text-slate-900">—</strong>.
+            </p>
+
+            <div
+              class="mt-6 inline-flex flex-col sm:flex-row items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-5 py-3">
+              <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Reference ID:</span>
+              <span id="success-ref-id" class="text-base font-bold font-mono text-indigo-700">—</span>
+            </div>
+
+            <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 no-print">
+              <button type="button" id="btn-preview-email"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+                <span>Preview Confirmation Email</span>
+              </button>
+              <button type="button" id="btn-download-receipt"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200 transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download / Print Receipt</span>
+              </button>
+              <button type="button" id="btn-new-request"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-transparent px-4 py-2.5 text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition">
+                <span>Start Another Request</span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Portal Disabled by Admin (Non-dismissible) -->
+  <div id="modal-portal-disabled"
+    class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog" aria-modal="true" aria-labelledby="modal-disabled-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center ring-1 ring-slate-200">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+      </div>
+      <h2 id="modal-disabled-title" class="text-xl font-bold text-slate-900">Correction Portal Closed</h2>
+      <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+        The Examinee Information Correction Portal is currently disabled by the administration. Submissions are
+        temporarily unavailable. Please check back later or contact the examination authority.
+      </p>
+      <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400">
+        Status: <span class="font-semibold text-rose-600">PORTAL_INACTIVE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Deadline Expired (Non-dismissible) -->
+  <div id="modal-deadline-expired"
+    class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog" aria-modal="true" aria-labelledby="modal-expired-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 sm:p-8 text-center ring-1 ring-slate-200">
+      <div class="mx-auto w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h2 id="modal-expired-title" class="text-xl font-bold text-slate-900">Submission Deadline Passed</h2>
+      <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+        The deadline for submitting examinee information corrections has passed. New correction requests are no longer
+        accepted.
+      </p>
+      <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400">
+        Status: <span class="font-semibold text-amber-600">DEADLINE_EXPIRED</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Mock Confirmation Email Preview -->
+  <div id="modal-email-preview"
+    class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+    role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden ring-1 ring-slate-200 flex flex-col max-h-[90vh]">
+      <div class="bg-slate-50 border-b border-slate-200 px-5 py-4 flex items-center justify-between">
+        <h3 id="email-modal-title" class="text-sm font-bold text-slate-900">Email Design Preview</h3>
+        <button type="button" id="close-email-modal"
+          class="rounded-lg p-1 text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition"
+          aria-label="Close email preview">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-4 sm:p-6 bg-slate-100 space-y-3 text-sm text-slate-700 overflow-y-auto" id="email-preview-body">
+      </div>
+      <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end">
+        <button type="button" id="close-email-modal-footer"
+          class="rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-900 transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible Dev Testing Controls Floating Widget (z-50 so always usable above blocking modals) -->
+  <div id="dev-widget" class="fixed bottom-4 right-4 z-50 no-print">
+    <div id="dev-panel"
+      class="hidden mb-2 w-64 rounded-2xl bg-slate-900 text-slate-100 shadow-2xl ring-1 ring-white/15 p-4 text-xs">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/80">
+        <span class="font-bold tracking-wide text-indigo-300 uppercase text-[11px]">Dev Testing Controls</span>
+        <button type="button" id="dev-close-btn" class="text-slate-400 hover:text-white"
+          aria-label="Collapse dev controls">&times;</button>
+      </div>
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span>Portal Active</span>
+          <button type="button" id="dev-toggle-portal"
+            class="rounded-lg px-2.5 py-1 font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition">ON</button>
+        </div>
+        <div class="flex items-center justify-between">
+          <span>Deadline State</span>
+          <button type="button" id="dev-toggle-deadline"
+            class="rounded-lg px-2.5 py-1 font-semibold bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 transition">Simulate
+            Expired</button>
+        </div>
+        <div class="pt-1 space-y-2">
+          <button type="button" id="dev-expire-session"
+            class="w-full rounded-lg px-3 py-1.5 font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition">
+            Expire Session Now
+          </button>
+          <button type="button" id="dev-reset-submission"
+            class="w-full rounded-lg px-3 py-1.5 font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition">
+            Reset Submitted Status
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-700/80 space-y-1.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Email Body Designs</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="dev-email-submitted"
+              class="rounded-lg px-2 py-1.5 font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 transition text-[11px]">
+              Submitted
+            </button>
+            <button type="button" id="dev-email-approved"
+              class="rounded-lg px-2 py-1.5 font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/30 transition text-[11px]">
+              Approved
+            </button>
+            <button type="button" id="dev-email-rejected"
+              class="rounded-lg px-2 py-1.5 font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 transition text-[11px]">
+              Rejected
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" id="dev-toggle-widget"
+      class="ml-auto flex items-center gap-2 rounded-full bg-slate-900 text-white px-3.5 py-2 text-xs font-semibold shadow-lg ring-1 ring-white/15 hover:bg-slate-800 transition">
+      <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+      <span>Dev Controls</span>
+    </button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

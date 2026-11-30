@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel | Examinee Information Correction Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans antialiased flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-indigo-500/30">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-white truncate">Correction Admin Console</h1>
+            <span class="hidden sm:inline-flex items-center rounded-md bg-indigo-500/20 border border-indigo-400/30 px-2 py-0.5 text-[10px] font-semibold text-indigo-200 uppercase tracking-wider">Admin</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Examinee Information Correction Management</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <button
+          type="button"
+          id="btn-open-portal-settings"
+          class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition"
+          title="Configure Portal Status & Deadline"
+        >
+          <span id="nav-portal-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="hidden sm:inline" id="nav-portal-label">Portal: Active</span>
+          <span class="sm:hidden">Settings</span>
+        </button>
+
+        <a
+          href="index.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden md:inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-300 transition"
+        >
+          <span>Examinee Portal</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </a>
+
+        <div class="hidden sm:block text-right leading-tight pl-2 border-l border-slate-800">
+          <p id="admin-nav-name" class="text-xs font-semibold text-white">Admin</p>
+          <p id="admin-nav-role" class="text-[10px] text-slate-400">Super Admin</p>
+        </div>
+
+        <button
+          type="button"
+          id="admin-logout-btn"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/40 transition"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+    <!-- Toast Notification -->
+    <div id="admin-toast" class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-2xl ring-1 ring-white/15 flex items-center gap-3 text-sm">
+      <span id="admin-toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="admin-toast-text">Action completed.</span>
+    </div>
+
+    <!-- KPI Summary Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5" aria-label="Correction Statistics">
+      <button type="button" data-kpi-filter="all" class="kpi-card text-left rounded-2xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200/80 hover:ring-indigo-300 transition">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Requests</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+          <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">All</span>
+        </div>
+      </button>
+
+      <button type="button" data-kpi-filter="Pending Review" class="kpi-card text-left rounded-2xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200/80 hover:ring-amber-300 transition">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pending Review</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-pending" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums">0</span>
+          <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Action Needed</span>
+        </div>
+      </button>
+
+      <button type="button" data-kpi-filter="Approved" class="kpi-card text-left rounded-2xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200/80 hover:ring-emerald-300 transition">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Approved</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-approved" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 tabular-nums">0</span>
+          <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Verified</span>
+        </div>
+      </button>
+
+      <button type="button" data-kpi-filter="Rejected" class="kpi-card text-left rounded-2xl bg-white p-4 sm:p-5 shadow-sm ring-1 ring-slate-200/80 hover:ring-rose-300 transition">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Rejected</p>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span id="kpi-rejected" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">0</span>
+          <span class="text-xs font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">Declined</span>
+        </div>
+      </button>
+    </section>
+
+    <!-- Toolbar & Table Card -->
+    <section class="bg-white rounded-2xl shadow-sm ring-1 ring-slate-200/80 overflow-hidden">
+      <!-- Filter & Action Toolbar -->
+      <div class="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5">
+        <div class="flex flex-col sm:flex-row gap-3 flex-1">
+          <!-- Search -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="search"
+              id="admin-search"
+              placeholder="Search Reference ID, Examinee ID, Name, Email..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50/50 pl-10 pr-4 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition"
+            />
+          </div>
+
+          <!-- Status Filter -->
+          <select id="filter-status" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10">
+            <option value="all">All Statuses</option>
+            <option value="Pending Review">Pending Review</option>
+            <option value="Approved">Approved</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+
+          <!-- Type Filter -->
+          <select id="filter-type" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10">
+            <option value="all">All Types</option>
+            <option value="name">Name</option>
+            <option value="dob">Date of Birth</option>
+            <option value="photo">Photo</option>
+          </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            id="btn-open-email-logs"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+          >
+            <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+            <span>Email Logs</span>
+            <span id="email-log-count" class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">0</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-export-csv"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/25 transition"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Requests Table -->
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50/90 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-3.5">Examinee Number</th>
+              <th class="px-5 py-3.5">Examinee</th>
+              <th class="px-5 py-3.5">Corrections</th>
+              <th class="px-5 py-3.5">Document</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="requests-tbody" class="divide-y divide-slate-100 bg-white">
+            <!-- Populated by admin.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <div id="table-empty-state" class="hidden py-12 px-4 text-center">
+        <p class="text-sm font-semibold text-slate-700">No correction requests match your filters.</p>
+        <p class="text-xs text-slate-500 mt-1">Try clearing your search or status filter.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Review & Approve / Reject Application -->
+  <div id="modal-review" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden ring-1 ring-slate-200 flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="review-modal-title" class="text-base font-bold text-slate-900">Review Correction Request</h2>
+          <p id="review-ref-id" class="text-xs font-mono text-indigo-600 font-semibold mt-0.5">—</p>
+        </div>
+        <button type="button" id="close-review-modal" class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="Close review modal">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="review-modal-body" class="p-6 overflow-y-auto space-y-5 text-sm">
+        <!-- Populated dynamically by admin.js -->
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 space-y-3" id="review-decision-footer">
+        <div>
+          <label for="decision-note" class="block text-xs font-semibold text-slate-700 mb-1">
+            Admin Note / Rejection Reason <span class="text-slate-400 font-normal">(Required when rejecting)</span>
+          </label>
+          <textarea
+            id="decision-note"
+            rows="2"
+            placeholder="Optional note for approval, or clear reason if rejecting..."
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10 transition"
+          ></textarea>
+          <p id="decision-note-error" class="hidden mt-1 text-xs font-medium text-rose-600">Please provide a rejection note explaining why this request is rejected.</p>
+        </div>
+
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <button type="button" id="btn-cancel-review" class="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+            Close
+          </button>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="btn-reject-request" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-rose-700 focus:outline-none focus:ring-4 focus:ring-rose-500/25 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>Reject &amp; Send Email</span>
+            </button>
+            <button type="button" id="btn-approve-request" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/25 transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Approve &amp; Send Email</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Modern Decision Email Preview -->
+  <div id="modal-decision-email" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="decision-email-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden ring-1 ring-slate-200 flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 id="decision-email-title" class="text-sm font-bold text-slate-900">Automated Notification Email Sent</h3>
+          <p id="decision-email-meta" class="text-xs text-slate-500 mt-0.5">—</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-copy-email-html" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+            Copy HTML
+          </button>
+          <button type="button" id="close-decision-email" class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition" aria-label="Close email preview">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="decision-email-render" class="p-4 sm:p-6 bg-slate-100 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Portal Settings (Active Toggle & Deadline) -->
+  <div id="modal-portal-settings" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="portal-settings-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden ring-1 ring-slate-200">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="portal-settings-title" class="text-base font-bold text-slate-900">Portal Settings</h3>
+        <button type="button" id="close-portal-settings" class="rounded-lg p-1 text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <div class="p-6 space-y-5 text-sm">
+        <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+          <div>
+            <p class="font-semibold text-slate-900">Correction Portal Status</p>
+            <p class="text-xs text-slate-500 mt-0.5">Enable or disable examinee submissions</p>
+          </div>
+          <button type="button" id="toggle-portal-active-btn" class="rounded-xl px-4 py-2 text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+            ACTIVE
+          </button>
+        </div>
+
+        <div>
+          <label for="admin-deadline-input" class="block text-xs font-semibold text-slate-700 mb-1.5">Submission Deadline</label>
+          <input type="datetime-local" id="admin-deadline-input" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/10" />
+        </div>
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2.5">
+        <button type="button" id="cancel-portal-settings" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">Cancel</button>
+        <button type="button" id="save-portal-settings" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Email Activity Logs -->
+  <div id="modal-email-logs" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="email-logs-title">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden ring-1 ring-slate-200 flex flex-col max-h-[85vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="email-logs-title" class="text-base font-bold text-slate-900">Sent Decision Email Logs</h3>
+        <button type="button" id="close-email-logs" class="rounded-lg p-1.5 text-slate-400 hover:text-slate-700">&times;</button>
+      </div>
+      <div id="email-logs-list" class="p-5 overflow-y-auto divide-y divide-slate-100 text-sm"></div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

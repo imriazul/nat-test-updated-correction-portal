@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Login | Examinee Correction Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 font-sans antialiased flex flex-col justify-between">
+  <div class="h-1.5 w-full bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400"></div>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-10 sm:px-6">
+    <div class="w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 mb-4">
+          <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Administration Console</h1>
+        <p class="mt-1.5 text-sm text-slate-400">Sign in to review, approve, or reject correction requests</p>
+      </div>
+
+      <div class="bg-slate-900 rounded-2xl shadow-2xl ring-1 ring-white/10 p-6 sm:p-8">
+        <form id="admin-login-form" class="space-y-5" novalidate>
+          <div id="admin-login-error" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300 flex items-start gap-2.5" role="alert">
+            <svg class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            </svg>
+            <span id="admin-login-error-text">Invalid administrator credentials.</span>
+          </div>
+
+          <div>
+            <label for="admin-email" class="block text-sm font-medium text-slate-300 mb-1.5">Admin Email</label>
+            <input
+              type="email"
+              id="admin-email"
+              autocomplete="username"
+              placeholder="admin@examboard.gov.bd"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition"
+            />
+          </div>
+
+          <div>
+            <label for="admin-password" class="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+            <input
+              type="password"
+              id="admin-password"
+              autocomplete="current-password"
+              placeholder="••••••••"
+              required
+              class="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 transition"
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="admin-submit-btn"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-500/30 transition"
+          >
+            <span>Sign In to Admin Panel</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-800">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Demo Admin Account</p>
+          <button
+            type="button"
+            id="fill-demo-admin"
+            class="w-full text-left rounded-xl border border-slate-800 bg-slate-800/50 hover:bg-slate-800 hover:border-indigo-500/40 px-3.5 py-2.5 transition flex items-center justify-between gap-2"
+          >
+            <div>
+              <p class="text-xs font-semibold text-slate-200">Chief Controller (Super Admin)</p>
+              <p class="text-[11px] font-mono text-slate-400 mt-0.5">admin@examboard.gov.bd &bull; admin123</p>
+            </div>
+            <span class="text-[11px] font-medium text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-lg">Use</span>
+          </button>
+
+          <div class="mt-4 text-center">
+            <a href="login.html" class="text-xs text-slate-400 hover:text-indigo-400 transition">&larr; Back to Examinee Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="py-5 text-center text-xs text-slate-500">
+    Examinee Correction Portal &bull; Administration Console
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const KEY = ADMIN_CONFIG.sessionStorageKey;
+
+      // Auto-redirect if valid admin session exists
+      try {
+        const raw = sessionStorage.getItem(KEY);
+        if (raw) {
+          const sess = JSON.parse(raw);
+          if (sess && sess.token && sess.admin && Number(sess.expiresAt) > Date.now()) {
+            window.location.replace("admin.html");
+            return;
+          }
+        }
+      } catch (e) {
+        sessionStorage.removeItem(KEY);
+      }
+
+      const form = document.getElementById("admin-login-form");
+      const emailInput = document.getElementById("admin-email");
+      const passInput = document.getElementById("admin-password");
+      const errBox = document.getElementById("admin-login-error");
+      const errText = document.getElementById("admin-login-error-text");
+
+      document.getElementById("fill-demo-admin").addEventListener("click", () => {
+        const demo = ADMIN_CONFIG.accounts[0];
+        emailInput.value = demo.email;
+        passInput.value = demo.password;
+        errBox.classList.add("hidden");
+      });
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        errBox.classList.add("hidden");
+
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passInput.value;
+
+        // TODO: Replace with fetch('/api/admin/login.php', ...)
+        const matched = ADMIN_CONFIG.accounts.find(
+          (a) => a.email.toLowerCase() === email && a.password === password
+        );
+
+        if (!matched) {
+          errText.textContent = "Invalid admin email or password.";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        const now = Date.now();
+        sessionStorage.setItem(
+          KEY,
+          JSON.stringify({
+            token: "adm_" + Math.random().toString(36).slice(2) + "_" + now.toString(36),
+            admin: { email: matched.email, name: matched.name, role: matched.role },
+            issuedAt: now,
+            expiresAt: now + ADMIN_CONFIG.sessionDurationMinutes * 60 * 1000
+          })
+        );
+        window.location.replace("admin.html");
+      });
+    })();
+  </script>
+</body>
+</html>
