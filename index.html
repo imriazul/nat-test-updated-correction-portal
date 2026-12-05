@@ -239,15 +239,18 @@
 
             <!-- Correction Type (3-Column Horizontal Selector) -->
             <div>
-              <h3 class="text-sm font-semibold text-slate-800 mb-3">Correction Type</h3>
+              <h3 class="text-sm font-semibold text-slate-800 mb-3">Correction Type <span class="text-xs font-normal text-slate-500">(Select one or more)</span></h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <!-- Card: Name -->
                 <label id="card-type-name"
                   class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
                   <input type="checkbox" id="chk-name" value="name" class="sr-only" />
                   <span id="indicator-name"
-                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
-                    <span id="dot-name" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    class="w-5 h-5 rounded-md border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <svg id="dot-name" class="hidden w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
+                      stroke-width="3" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
                   </span>
                   <span class="min-w-0">
                     <span class="block text-sm font-bold text-slate-900">Name</span>
@@ -260,8 +263,11 @@
                   class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
                   <input type="checkbox" id="chk-dob" value="dob" class="sr-only" />
                   <span id="indicator-dob"
-                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
-                    <span id="dot-dob" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    class="w-5 h-5 rounded-md border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <svg id="dot-dob" class="hidden w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
+                      stroke-width="3" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
                   </span>
                   <span class="min-w-0">
                     <span class="block text-sm font-bold text-slate-900">Date of Birth</span>
@@ -274,8 +280,11 @@
                   class="relative flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white px-4 py-4 cursor-pointer select-none hover:border-cyan-400 transition">
                   <input type="checkbox" id="chk-photo" value="photo" class="sr-only" />
                   <span id="indicator-photo"
-                    class="w-5 h-5 rounded-full border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
-                    <span id="dot-photo" class="hidden w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    class="w-5 h-5 rounded-md border border-slate-400 bg-white flex items-center justify-center shrink-0 transition">
+                    <svg id="dot-photo" class="hidden w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24"
+                      stroke-width="3" stroke="currentColor" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
                   </span>
                   <span class="min-w-0">
                     <span class="block text-sm font-bold text-slate-900">Photo</span>
@@ -770,5 +779,4 @@
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
-
 </html>
