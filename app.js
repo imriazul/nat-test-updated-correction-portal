@@ -1,11 +1,3 @@
-/**
- * Examinee Information Correction Portal — Main Application Logic
- * ---------------------------------------------------------------------------
- * Handles sessionStorage authentication, deadline countdown, blocking modals,
- * 4-step correction wizard, conditional document rules, strict 5 MB file
- * validation, mock submission, and dev testing controls.
- */
-
 (function () {
   "use strict";
 
@@ -460,7 +452,9 @@
     cardEl.classList.toggle("bg-white", !isSelected);
 
     indicatorEl.classList.toggle("border-blue-600", isSelected);
+    indicatorEl.classList.toggle("bg-blue-600", isSelected);
     indicatorEl.classList.toggle("border-slate-400", !isSelected);
+    indicatorEl.classList.toggle("bg-white", !isSelected);
     dotEl.classList.toggle("hidden", !isSelected);
   }
 
